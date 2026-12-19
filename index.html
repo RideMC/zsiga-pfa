@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZSIGA ATTILA P.F.A - Vízszerelő App</title>
+    <!-- PWA meta tagek mobilhoz (GitHub Pages & iOS/Android készen) -->
+    <meta name="theme-color" content="#071426">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ZSIGA P.F.A">
+    <!-- Beágyazott app ikon (SVG) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071426'/%3E%3Cpath d='M50 14C50 14 22 48 22 65C22 80.5 34.5 93 50 93C65.5 93 78 80.5 78 65C78 48 50 14 50 14Z' fill='%231d8cf8'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071426'/%3E%3Cpath d='M50 14C50 14 22 48 22 65C22 80.5 34.5 93 50 93C65.5 93 78 80.5 78 65C78 48 50 14 50 14Z' fill='%231d8cf8'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome ikonok -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2pdf.js valódi PDF generáláshoz -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Chart.js az analitikához -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #F1F5F9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .phone-shell {
+            background-color: #071426;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #071426;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a5f;
+            border-radius: 9999px;
+        }
+        .card-dark {
+            background-color: #0f2342;
+            border: 1px solid rgba(29, 140, 248, 0.22);
+        }
+        .input-dark {
+            background-color: #071426;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #FFFFFF;
+        }
+        .input-dark:focus {
+            outline: none;
+            border-color: #1d8cf8;
+            box-shadow: 0 0 0 2px rgba(29, 140, 248, 0.22);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1d8cf8 0%, #0ea5e9 100%);
+            box-shadow: 0 4px 16px rgba(29, 140, 248, 0.35);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        }
+        .btn-emerald:active {
+            transform: scale(0.98);
+        }
+        #pdf-template-content {
+            background: #ffffff;
+            color: #0f172a;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        .pdf-banner {
+            background: linear-gradient(135deg, #0055aa 0%, #1d8cf8 58%, #bae6fd 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 min-h-screen">
+
+    <!-- ==================== TELEFON KERET ==================== -->
+    <div id="phone-shell" class="phone-shell w-full max-w-[430px] mx-auto min-h-screen shadow-2xl border-x border-slate-800 relative flex flex-col">
+
+        <!-- ==================== 1. BELÉPŐKÉPERNYŐ ==================== -->
+        <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 px-4">
+            <div class="w-full max-w-[430px] min-h-screen sm:min-h-[680px] sm:rounded-[2.2rem] bg-[#071426] border border-slate-800 shadow-2xl flex flex-col items-center justify-center p-6">
+                <div class="w-full card-dark rounded-3xl p-7 text-center shadow-2xl">
+                    <div class="flex justify-center mb-4">
+                        <svg class="w-20 h-20 drop-shadow-[0_0_16px_rgba(29,140,248,0.5)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 8C50 8 18 46.5 18 66C18 83.6731 32.3269 98 50 98C67.6731 98 82 83.6731 82 66C82 46.5 50 8 50 8Z" fill="url(#dropGradLogin)"/>
+                            <path d="M63 45C59.5 41.5 54 41.5 50.5 44.5L36 59C33 62 33 67.5 36.5 71C40 74.5 45.5 74.5 48.5 71.5L63 57C66 53.5 66.5 48.5 63 45ZM43.5 66.5C41.8 66.5 40.5 65.2 40.5 63.5C40.5 61.8 41.8 60.5 43.5 60.5C45.2 60.5 46.5 61.8 46.5 63.5C46.5 65.2 45.2 66.5 43.5 66.5Z" fill="#071426"/>
+                            <path d="M59.5 48.5L68 40L72 44L63.5 52.5L59.5 48.5Z" fill="#071426"/>
+                            <defs>
+                                <linearGradient id="dropGradLogin" x1="18" y1="8" x2="82" y2="98" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#38bdf8"/>
+                                    <stop offset="1" stop-color="#1d8cf8"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h1 class="text-xl font-extrabold tracking-wide text-white">ZSIGA ATTILA P.F.A</h1>
+                    <p class="text-xs text-[#38bdf8] font-medium mt-1 mb-6">Vízszerelési megoldások • Privát belépés</p>
+
+                    <form id="login-form" class="space-y-4">
+                        <div class="text-left">
+                            <label for="password-input" class="block text-xs text-slate-300 mb-1.5 ml-1">Jelszó</label>
+                            <input type="password" id="password-input" placeholder="Írd be a jelszót..." autocomplete="current-password"
+                                   class="w-full input-dark rounded-2xl px-4 py-3.5 text-sm placeholder-slate-500">
+                        </div>
+                        <p id="login-error" class="text-xs text-red-400 hidden">Hibás jelszó! Próbáld újra.</p>
+                        <button type="submit" class="w-full btn-primary text-white font-bold rounded-2xl py-3.5 text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Belépés
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. FŐ ALKALMAZÁS ==================== -->
+        <div id="main-app" class="hidden flex-col min-h-screen w-full pb-24">
+
+            <!-- Felső fejléc -->
+            <header class="sticky top-0 z-30 bg-[#071426]/95 backdrop-blur-md border-b border-sky-500/15 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 8C50 8 18 46.5 18 66C18 83.6731 32.3269 98 50 98C67.6731 98 82 83.6731 82 66C82 46.5 50 8 50 8Z" fill="url(#dropGradHdr)"/>
+                        <path d="M63 45C59.5 41.5 54 41.5 50.5 44.5L36 59C33 62 33 67.5 36.5 71C40 74.5 45.5 74.5 48.5 71.5L63 57C66 53.5 66.5 48.5 63 45ZM43.5 66.5C41.8 66.5 40.5 65.2 40.5 63.5C40.5 61.8 41.8 60.5 43.5 60.5C45.2 60.5 46.5 61.8 46.5 63.5C46.5 65.2 45.2 66.5 43.5 66.5Z" fill="#071426"/>
+                        <defs>
+                            <linearGradient id="dropGradHdr" x1="18" y1="8" x2="82" y2="98" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#38bdf8"/>
+                                <stop offset="1" stop-color="#1d8cf8"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div>
+                        <h1 class="text-base font-extrabold text-white leading-tight">ZSIGA ATTILA P.F.A</h1>
+                        <p id="header-subtitle" class="text-[11px] text-[#38bdf8] font-medium">Áttekintés és Analitika</p>
+                    </div>
+                </div>
+                <div class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#1d8cf8]/15 text-[#38bdf8] border border-[#1d8cf8]/30">
+                    <i class="fa-solid fa-wrench mr-1"></i>P.F.A
+                </div>
+            </header>
+
+            <!-- Értesítő sáv -->
+            <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[390px] w-[90%] text-center px-4 py-3 rounded-2xl text-xs font-semibold shadow-2xl border transition-all"></div>
+
+            <!-- ===== NÉZET 1: FŐOLDAL (ANALITIKA) ===== -->
+            <main id="view-home" class="p-4 space-y-3.5">
+                <div class="px-1 flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-white">Analitika és Áttekintés</h2>
+                    <span class="text-[11px] text-slate-400 font-medium" id="home-current-date"></span>
+                </div>
+
+                <div class="card-dark rounded-3xl p-5 flex items-center justify-between shadow-lg border-l-4 border-l-[#1d8cf8]">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Eddigi összes bevétel</p>
+                        <p id="stat-total-rev" class="text-3xl font-black text-[#38bdf8] mt-1 tracking-tight">0.00 LEI</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Összes kiállított Factură alapján</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-[#1d8cf8]/15 text-[#38bdf8] flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+
+                <div class="card-dark rounded-3xl p-5 flex items-center justify-between shadow-lg border-l-4 border-l-emerald-400">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">E havi bevétel</p>
+                        <p id="stat-month-rev" class="text-3xl font-black text-emerald-400 mt-1 tracking-tight">0.00 LEI</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Aktuális hónap számlái</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+
+                <div class="card-dark rounded-3xl p-5 flex items-center justify-between shadow-lg border-l-4 border-l-sky-400">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Kiállított Factura (Számla)</p>
+                        <p id="stat-inv-count" class="text-3xl font-black text-white mt-1">0 db</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-300 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+
+                <div class="card-dark rounded-3xl p-5 flex items-center justify-between shadow-lg border-l-4 border-l-amber-400">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Készített Árajánlat (Ofertă)</p>
+                        <p id="stat-offer-count" class="text-3xl font-black text-amber-400 mt-1">0 db</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                </div>
+
+                <div class="card-dark rounded-3xl p-4">
+                    <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-[#1d8cf8]"></i>
+                        Havi bevétel grafikon (LEI)
+                    </h3>
+                    <div class="relative h-48 w-full">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="openCreator('offer')" class="w-full btn-emerald text-white font-extrabold py-4 px-5 rounded-2xl text-base flex items-center justify-center gap-3 transition">
+                        <i class="fa-solid fa-circle-plus text-lg"></i>
+                        + Új Árajánlat (Ofertă)
+                    </button>
+                    <button onclick="openCreator('invoice')" class="w-full btn-primary text-white font-extrabold py-4 px-5 rounded-2xl text-base flex items-center justify-center gap-3 transition">
+                        <i class="fa-solid fa-file-invoice text-lg"></i>
+                        + Új Számla (Factură)
+                    </button>
+                </div>
+            </main>
+
+            <!-- ===== NÉZET 2 & 3: ÁRAJÁNLAT / SZÁMLA KÉSZÍTŐ ===== -->
+            <main id="view-create" class="hidden p-4 space-y-4">
+                <section class="card-dark rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 id="creator-title" class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-user text-[#1d8cf8]"></i>
+                            Ügyfél adatok (Client)
+                        </h2>
+                        <span id="doc-number-badge" class="text-[11px] font-mono font-bold text-[#38bdf8] bg-[#1d8cf8]/15 px-2.5 py-1 rounded-lg border border-[#1d8cf8]/30">OF-2026-001</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Név / Nume client *</label>
+                            <input id="client-name" type="text" placeholder="pl. Popescu Ion" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Cím / Adresă</label>
+                            <input id="client-address" type="text" placeholder="Str. Libertății nr. 12, Oradea" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Telefon</label>
+                                <input id="client-phone" type="tel" placeholder="07xx xxx xxx" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">E-mail</label>
+                                <input id="client-email" type="email" placeholder="client@email.ro" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                        </div>
+
+                        <div id="invoice-client-extra" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">CUI / CNP (opc.)</label>
+                                <input id="client-cui" type="text" placeholder="RO12345678" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Reg. Com. (opc.)</label>
+                                <input id="client-regcom" type="text" placeholder="J05/123/2020" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card-dark rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-box-open text-[#1d8cf8]"></i>
+                            Anyagok és tételek
+                        </h2>
+                        <button onclick="addItem()" class="text-xs font-bold text-[#38bdf8] bg-[#1d8cf8]/15 hover:bg-[#1d8cf8]/25 border border-[#1d8cf8]/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Anyag hozzáadása
+                        </button>
+                    </div>
+                    <div id="items-list" class="space-y-2.5"></div>
+                </section>
+
+                <section class="card-dark rounded-3xl p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-[#1d8cf8]/15 text-[#38bdf8] flex items-center justify-center">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-sm font-bold text-white">Munkadíj (Manoperă)</h2>
+                                <p class="text-[11px] text-slate-400">Összeg Lei-ben</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 w-32">
+                            <input id="labor-cost" type="number" min="0" step="1" value="250" oninput="recalcTotals()"
+                                   class="w-full input-dark rounded-xl px-3 py-2.5 text-right font-bold text-sm">
+                            <span class="text-xs font-semibold text-slate-300">Lei</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card-dark rounded-3xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white">Összesítés</h2>
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-200 font-medium">
+                            <input id="tva-toggle" type="checkbox" onchange="recalcTotals()" class="w-4 h-4 accent-[#1d8cf8]">
+                            <span>TVA / ÁFA (19%)</span>
+                        </label>
+                    </div>
+
+                    <div class="space-y-1.5 text-sm pt-1">
+                        <div class="flex justify-between text-slate-300">
+                            <span>Anyagköltség:</span>
+                            <span id="sum-materials" class="font-semibold text-white">0.00 Lei</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span>Munkadíj:</span>
+                            <span id="sum-labor" class="font-semibold text-white">0.00 Lei</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span id="sum-tva-label">TVA / ÁFA (0%):</span>
+                            <span id="sum-tva" class="font-semibold text-white">0.00 Lei</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 p-3.5 rounded-2xl bg-gradient-to-r from-[#0055aa] to-[#1d8cf8] flex items-center justify-between shadow-lg">
+                        <span class="text-sm font-bold text-white">Végösszeg:</span>
+                        <span id="sum-total" class="text-xl font-black text-white">0.00 Lei</span>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="openPreview()" class="w-full btn-primary text-white font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Előnézet / Letöltés PDF-be
+                        </button>
+                        <button onclick="openEmailModalFromCreate()" class="w-full bg-[#071426] hover:bg-slate-800 border border-[#1d8cf8]/50 text-[#38bdf8] font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-envelope"></i> Továbbítás e-mailben
+                        </button>
+                    </div>
+                </section>
+            </main>
+
+            <!-- ===== NÉZET 4: ELŐZMÉNYEK ===== -->
+            <main id="view-history" class="hidden p-4 space-y-3.5">
+                <div class="card-dark rounded-3xl p-4 space-y-3">
+                    <h2 class="text-base font-bold text-white">Előzmények</h2>
+                    <div class="space-y-2">
+                        <input id="history-search" type="text" oninput="renderHistory()" placeholder="Keresés ügyfél vagy sorszám alapján..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        <select id="history-filter" onchange="renderHistory()" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            <option value="all">Összes dokumentum</option>
+                            <option value="invoice">Csak Facturák (Számlák)</option>
+                            <option value="offer">Csak Árajánlatok (Oferte)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="history-list" class="space-y-3"></div>
+            </main>
+
+            <!-- ===== NÉZET 5: BEÁLLÍTÁSOK ===== -->
+            <main id="view-settings" class="hidden p-4 space-y-4">
+                <div class="card-dark rounded-3xl p-4 space-y-3">
+                    <h2 class="text-base font-bold text-white">Cégadatok (Furnizor)</h2>
+                    <div class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Cégnév</label>
+                            <input id="set-name" type="text" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">CUI / CIF</label>
+                                <input id="set-cui" type="text" placeholder="RO12345678" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Reg. Com.</label>
+                                <input id="set-regcom" type="text" placeholder="F05/123/2022" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Székhely / Cím</label>
+                            <input id="set-address" type="text" placeholder="Oradea, Jud. Bihor" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Telefon</label>
+                                <input id="set-phone" type="text" placeholder="07xx xxx xxx" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">E-mail</label>
+                                <input id="set-email" type="email" placeholder="zsiga@pfa.ro" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Bank</label>
+                            <input id="set-bank" type="text" placeholder="Banca Transilvania" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">IBAN</label>
+                            <input id="set-iban" type="text" placeholder="RO00 BTRL ..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Számlasorozat</label>
+                                <input id="set-series" type="text" placeholder="ZSA" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-300 mb-1">Kezdő sorszám</label>
+                                <input id="set-next-num" type="number" min="1" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 pt-2 cursor-pointer text-sm text-slate-200">
+                        <input id="set-default-tva" type="checkbox" class="w-4 h-4 accent-[#1d8cf8]">
+                        <span>Alapértelmezett TVA (19%) bekapcsolva</span>
+                    </label>
+
+                    <button onclick="saveSettings()" class="w-full btn-primary text-white font-bold py-3.5 rounded-2xl text-sm mt-2">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Beállítások mentése
+                    </button>
+                </div>
+
+                <div class="card-dark rounded-3xl p-4">
+                    <button onclick="logout()" class="w-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold py-3 rounded-2xl text-sm transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Kijelentkezés
+                    </button>
+                </div>
+            </main>
+
+            <!-- ===== ALSÓ FIX NAVIGÁCIÓS SÁV ===== -->
+            <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-[#071426]/95 backdrop-blur-md border-t border-sky-500/25">
+                <div class="grid grid-cols-5 px-1 py-2">
+                    <button onclick="switchView('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-[#38bdf8]">
+                        <i class="fa-solid fa-chart-pie text-base"></i>
+                        <span class="text-[10px] font-bold">Főoldal</span>
+                    </button>
+                    <button onclick="openCreator('offer')" data-nav="offer" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+                        <i class="fa-solid fa-file-lines text-base"></i>
+                        <span class="text-[10px] font-bold">Árajánlat</span>
+                    </button>
+                    <button onclick="openCreator('invoice')" data-nav="invoice" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+                        <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                        <span class="text-[10px] font-bold">Számla</span>
+                    </button>
+                    <button onclick="switchView('history')" data-nav="history" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+                        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                        <span class="text-[10px] font-bold">Előzmények</span>
+                    </button>
+                    <button onclick="switchView('settings')" data-nav="settings" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+                        <i class="fa-solid fa-gear text-base"></i>
+                        <span class="text-[10px] font-bold">Beállítások</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ==================== PDF ELŐNÉZET MODAL ==================== -->
+    <div id="preview-modal" class="fixed inset-0 z-40 hidden bg-slate-950 flex flex-col items-center">
+        <div class="w-full max-w-[430px] flex flex-col h-full bg-[#071426] border-x border-slate-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-sky-500/20 bg-[#0f2342]">
+                <button onclick="closePreview()" class="text-slate-200 hover:text-white flex items-center gap-1.5 text-sm font-semibold">
+                    <i class="fa-solid fa-chevron-left"></i> Vissza
+                </button>
+                <span id="preview-title" class="text-sm font-bold text-white">Előnézet</span>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 bg-slate-900">
+                <div id="pdf-template-content" class="w-full rounded-lg overflow-hidden shadow-2xl">
+                    <div class="pdf-banner px-4 py-4 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M50 8C50 8 18 46.5 18 66C18 83.6731 32.3269 98 50 98C67.6731 98 82 83.6731 82 66C82 46.5 50 8 50 8Z" fill="#071426"/>
+                                <path d="M63 45C59.5 41.5 54 41.5 50.5 44.5L36 59C33 62 33 67.5 36.5 71C40 74.5 45.5 74.5 48.5 71.5L63 57C66 53.5 66.5 48.5 63 45ZM43.5 66.5C41.8 66.5 40.5 65.2 40.5 63.5C40.5 61.8 41.8 60.5 43.5 60.5C45.2 60.5 46.5 61.8 46.5 63.5C46.5 65.2 45.2 66.5 43.5 66.5Z" fill="#38bdf8"/>
+                            </svg>
+                            <div>
+                                <div id="pdf-company-name" class="text-sm font-extrabold text-white leading-tight">ZSIGA ATTILA P.F.A</div>
+                                <div class="text-[9px] text-sky-100">Instalații sanitare</div>
+                            </div>
+                        </div>
+                        <div class="text-right text-[#071426]">
+                            <div id="pdf-doc-type" class="text-base font-black leading-tight">OFERTĂ DE PREȚ</div>
+                            <div class="text-[10px] font-semibold">Nr.: <span id="pdf-doc-number">OF-2026-001</span></div>
+                            <div class="text-[10px] font-semibold">Data: <span id="pdf-doc-date">19.12.2026</span></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-4">
+                        <div class="grid grid-cols-2 gap-3 text-[10px] leading-relaxed border-b border-slate-200 pb-3">
+                            <div>
+                                <div class="font-bold text-[#0055aa] uppercase mb-0.5">Furnizor</div>
+                                <div id="pdf-furnizor-name" class="font-bold text-slate-900">ZSIGA ATTILA P.F.A</div>
+                                <div id="pdf-furnizor-details" class="text-slate-600 whitespace-pre-line mt-0.5"></div>
+                            </div>
+                            <div>
+                                <div class="font-bold text-[#0055aa] uppercase mb-0.5">Client</div>
+                                <div id="pdf-client-name" class="font-bold text-slate-900">-</div>
+                                <div id="pdf-client-details" class="text-slate-600 whitespace-pre-line mt-0.5"></div>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-[10px] border-collapse">
+                            <thead>
+                                <tr class="bg-[#e6f2ff] text-[#071426] border border-sky-200">
+                                    <th class="text-left py-1.5 px-2 font-bold">Denumire</th>
+                                    <th class="text-center py-1.5 px-1 font-bold w-12">Cant.</th>
+                                    <th class="text-right py-1.5 px-2 font-bold w-16">Preț</th>
+                                    <th class="text-right py-1.5 px-2 font-bold w-16">Valoare</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pdf-table-body" class="divide-y divide-slate-200 border-x border-b border-slate-200"></tbody>
+                        </table>
+
+                        <div class="flex justify-end">
+                            <div class="w-48 space-y-1 text-[10px]">
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Materiale:</span>
+                                    <span id="pdf-sum-mat" class="font-semibold text-slate-900">0.00 Lei</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Manoperă:</span>
+                                    <span id="pdf-sum-labor" class="font-semibold text-slate-900">0.00 Lei</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span id="pdf-tva-label">TVA (0%):</span>
+                                    <span id="pdf-sum-tva" class="font-semibold text-slate-900">0.00 Lei</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-[#071426] text-white px-2.5 py-2 rounded-md mt-1">
+                                    <span class="font-bold">TOTAL:</span>
+                                    <span id="pdf-sum-total" class="font-extrabold">0.00 Lei</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-200 flex items-end justify-between text-[9px] text-slate-600">
+                            <div>
+                                <div class="font-bold text-slate-900">Vă mulțumim pentru încredere!</div>
+                                <div id="pdf-footer-company">ZSIGA ATTILA P.F.A – Instalații sanitare</div>
+                            </div>
+                            <div id="pdf-footer-date" class="text-slate-400"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-[#0f2342] border-t border-sky-500/20 space-y-2">
+                <button onclick="downloadPDF()" class="w-full btn-primary text-white font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Letöltés PDF-be
+                </button>
+                <button onclick="openEmailModal()" class="w-full bg-[#071426] border border-[#1d8cf8]/50 text-[#38bdf8] font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-envelope"></i> Továbbítás e-mailben
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== E-MAIL MODAL ==================== -->
+    <div id="email-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-[390px] card-dark rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Továbbítás e-mailben</h3>
+                <button onclick="closeEmailModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Add meg az ügyfél e-mail címét. Megnyílik a levelezőprogram előre kitöltött román nyelvű üzenettel. <strong class="text-[#38bdf8]">Csatold a letöltött PDF fájlt!</strong>
+            </p>
+            <div>
+                <label class="block text-[11px] text-slate-300 mb-1">Címzett e-mail címe</label>
+                <input id="email-recipient" type="email" placeholder="client@email.ro" class="w-full input-dark rounded-xl px-3.5 py-3 text-sm">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeEmailModal()" class="flex-1 bg-slate-800 text-slate-200 font-semibold py-3 rounded-xl text-sm">Mégse</button>
+                <button onclick="sendEmail()" class="flex-1 btn-primary text-white font-bold py-3 rounded-xl text-sm">Küldés</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            AUTH: 'zsiga_pfa_auth',
+            SETTINGS: 'zsiga_pfa_settings',
+            HISTORY: 'zsiga_pfa_history'
+        };
+
+        const DEFAULT_SETTINGS = {
+            name: 'ZSIGA ATTILA P.F.A',
+            cui: '',
+            regcom: '',
+            address: 'Oradea, Jud. Bihor',
+            phone: '',
+            email: '',
+            bank: '',
+            iban: '',
+            series: 'ZSA',
+            nextNum: 1,
+            defaultTva: false
+        };
+
+        let settings = { ...DEFAULT_SETTINGS };
+        let historyDocs = [];
+        let currentDocType = 'offer';
+        let currentItems = [
+            { name: 'PVC cső 32 mm', qty: 2, price: 25 },
+            { name: 'Könyökidom 32 mm', qty: 4, price: 8 }
+        ];
+        let activePreviewDoc = null;
+        let revenueChartInstance = null;
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[390px] w-[90%] text-center px-4 py-3 rounded-2xl text-xs font-semibold shadow-2xl border transition-all';
+            if (type === 'error') {
+                toast.classList.add('bg-red-900/95', 'border-red-500/50', 'text-red-100');
+            } else {
+                toast.classList.add('bg-[#0f2342]/95', 'border-[#1d8cf8]/60', 'text-[#38bdf8]');
+            }
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function formatLei(num) {
+            return (Number(num) || 0).toFixed(2) + ' LEI';
+        }
+
+        function getTodayFormatted() {
+            const d = new Date();
+            return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+        }
+
+        function generateDocNumber(type) {
+            const year = new Date().getFullYear();
+            const numStr = String(settings.nextNum || 1).padStart(3, '0');
+            return type === 'invoice'
+                ? `${(settings.series || 'ZSA').toUpperCase()}-${year}-${numStr}`
+                : `OF-${year}-${numStr}`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (s) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) };
+                const h = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                if (h) historyDocs = JSON.parse(h);
+            } catch (e) {
+                console.error(e);
+            }
+
+            if (localStorage.getItem(STORAGE_KEYS.AUTH) === 'true') {
+                showMainApp();
+            }
+
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pw = document.getElementById('password-input').value.trim();
+                if (pw === 'ati01') {
+                    localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+                    document.getElementById('login-error').classList.add('hidden');
+                    showMainApp();
+                } else {
+                    document.getElementById('login-error').classList.remove('hidden');
+                }
+            });
+        });
+
+        function showMainApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('flex');
+            document.getElementById('home-current-date').textContent = getTodayFormatted();
+            document.getElementById('tva-toggle').checked = !!settings.defaultTva;
+            loadSettingsToForm();
+            renderItems();
+            recalcTotals();
+            switchView('home');
+        }
+
+        function logout() {
+            localStorage.removeItem(STORAGE_KEYS.AUTH);
+            document.getElementById('password-input').value = '';
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function setActiveNav(navKey) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === navKey) {
+                    btn.classList.add('text-[#38bdf8]');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('text-[#38bdf8]');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        function switchView(view) {
+            ['home', 'create', 'history', 'settings'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+
+            const subtitle = document.getElementById('header-subtitle');
+            if (view === 'home') {
+                subtitle.textContent = 'Áttekintés és Analitika';
+                setActiveNav('home');
+                renderAnalytics();
+            } else if (view === 'history') {
+                subtitle.textContent = 'Mentett dokumentumok';
+                setActiveNav('history');
+                renderHistory();
+            } else if (view === 'settings') {
+                subtitle.textContent = 'Cégadatok és beállítások';
+                setActiveNav('settings');
+                loadSettingsToForm();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openCreator(type) {
+            currentDocType = type;
+            ['home', 'history', 'settings'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            document.getElementById('view-create').classList.remove('hidden');
+
+            const extra = document.getElementById('invoice-client-extra');
+            const title = document.getElementById('creator-title');
+            const subtitle = document.getElementById('header-subtitle');
+
+            if (type === 'invoice') {
+                extra.classList.remove('hidden');
+                title.innerHTML = '<i class="fa-solid fa-file-invoice-dollar text-[#1d8cf8]"></i> Új Számla (Factură)';
+                subtitle.textContent = 'Számla (Factură) készítése';
+                setActiveNav('invoice');
+            } else {
+                extra.classList.add('hidden');
+                title.innerHTML = '<i class="fa-solid fa-file-lines text-emerald-400"></i> Új Árajánlat (Ofertă)';
+                subtitle.textContent = 'Árajánlat (Ofertă) készítése';
+                setActiveNav('offer');
+            }
+            document.getElementById('doc-number-badge').textContent = generateDocNumber(type);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderItems() {
+            const container = document.getElementById('items-list');
+            container.innerHTML = '';
+            if (currentItems.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Nincs tétel. Kattints az "+ Anyag hozzáadása" gombra.</p>';
+                return;
+            }
+            currentItems.forEach((item, idx) => {
+                const rowTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+                const el = document.createElement('div');
+                el.className = 'bg-[#071426] border border-slate-700/60 rounded-2xl p-3 space-y-2';
+                el.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${item.name.replace(/"/g, '&quot;')}" oninput="updateItem(${idx}, 'name', this.value)"
+                               placeholder="Anyag / tétel neve" class="flex-1 bg-transparent border-b border-slate-700 focus:border-[#1d8cf8] outline-none text-sm font-medium text-white pb-1">
+                        <button onclick="removeItem(${idx})" class="text-red-400 hover:text-red-300 p-1" title="Törlés">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1 bg-[#0f2342] rounded-xl p-1 border border-slate-700/60">
+                            <button onclick="changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm">-</button>
+                            <input type="number" min="0" step="0.5" value="${item.qty}" oninput="updateItem(${idx}, 'qty', this.value)"
+                                   class="w-9 text-center bg-transparent text-white text-xs font-bold outline-none">
+                            <button onclick="changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm">+</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <input type="number" min="0" step="0.5" value="${item.price}" oninput="updateItem(${idx}, 'price', this.value)"
+                                   class="w-16 input-dark rounded-xl px-2 py-1.5 text-right text-xs font-semibold">
+                            <span class="text-[10px] text-slate-400">Lei</span>
+                        </div>
+                        <div class="text-right min-w-[62px] text-xs font-bold text-[#38bdf8]">
+                            ${rowTotal.toFixed(0)} Lei
+                        </div>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function addItem() {
+            currentItems.push({ name: '', qty: 1, price: 0 });
+            renderItems();
+            recalcTotals();
+        }
+
+        function removeItem(idx) {
+            currentItems.splice(idx, 1);
+            renderItems();
+            recalcTotals();
+        }
+
+        function updateItem(idx, field, val) {
+            currentItems[idx][field] = (field === 'qty' || field === 'price') ? (Number(val) || 0) : val;
+            recalcTotals();
+            if (field !== 'name') renderItems();
+        }
+
+        function changeQty(idx, delta) {
+            currentItems[idx].qty = Math.max(0, (Number(currentItems[idx].qty) || 0) + delta);
+            renderItems();
+            recalcTotals();
+        }
+
+        function recalcTotals() {
+            const matSum = currentItems.reduce((a, it) => a + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+            const labor = Number(document.getElementById('labor-cost').value) || 0;
+            const hasTva = document.getElementById('tva-toggle').checked;
+            const subtotal = matSum + labor;
+            const tvaAmount = hasTva ? subtotal * 0.19 : 0;
+            const total = subtotal + tvaAmount;
+
+            document.getElementById('sum-materials').textContent = formatLei(matSum);
+            document.getElementById('sum-labor').textContent = formatLei(labor);
+            document.getElementById('sum-tva-label').textContent = hasTva ? 'TVA / ÁFA (19%):' : 'TVA / ÁFA (0%):';
+            document.getElementById('sum-tva').textContent = formatLei(tvaAmount);
+            document.getElementById('sum-total').textContent = formatLei(total);
+
+            return { matSum, labor, hasTva, tvaAmount, total };
+        }
+
+        function buildCurrentDocObject() {
+            const totals = recalcTotals();
+            return {
+                id: 'doc_' + Date.now(),
+                type: currentDocType,
+                number: generateDocNumber(currentDocType),
+                date: getTodayFormatted(),
+                isoMonth: new Date().toISOString().slice(0, 7),
+                client: {
+                    name: document.getElementById('client-name').value.trim() || 'Client',
+                    email: document.getElementById('client-email').value.trim(),
+                    phone: document.getElementById('client-phone').value.trim(),
+                    address: document.getElementById('client-address').value.trim(),
+                    cui: document.getElementById('client-cui').value.trim(),
+                    regcom: document.getElementById('client-regcom').value.trim()
+                },
+                items: JSON.parse(JSON.stringify(currentItems)),
+                labor: totals.labor,
+                matSum: totals.matSum,
+                hasTva: totals.hasTva,
+                tvaAmount: totals.tvaAmount,
+                total: totals.total,
+                saved: false
+            };
+        }
+
+        function openPreview(existingDoc = null) {
+            activePreviewDoc = existingDoc || buildCurrentDocObject();
+            populatePdfTemplate(activePreviewDoc);
+            document.getElementById('preview-title').textContent = activePreviewDoc.type === 'invoice' ? 'Factură előnézet' : 'Ofertă előnézet';
+            document.getElementById('preview-modal').classList.remove('hidden');
+        }
+
+        function closePreview() {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        function populatePdfTemplate(doc) {
+            document.getElementById('pdf-company-name').textContent = settings.name || 'ZSIGA ATTILA P.F.A';
+            document.getElementById('pdf-footer-company').textContent = `${settings.name || 'ZSIGA ATTILA P.F.A'} – Instalații sanitare`;
+            document.getElementById('pdf-doc-type').textContent = doc.type === 'invoice' ? 'FACTURĂ' : 'OFERTĂ DE PREȚ';
+            document.getElementById('pdf-doc-number').textContent = doc.number;
+            document.getElementById('pdf-doc-date').textContent = doc.date;
+            document.getElementById('pdf-footer-date').textContent = doc.date;
+
+            const fLines = [];
+            if (settings.cui) fLines.push(`CUI: ${settings.cui}`);
+            if (settings.regcom) fLines.push(`Reg. Com.: ${settings.regcom}`);
+            if (settings.address) fLines.push(settings.address);
+            if (settings.phone) fLines.push(`Tel: ${settings.phone}`);
+            if (settings.email) fLines.push(settings.email);
+            if (settings.bank) fLines.push(`Banca: ${settings.bank}`);
+            if (settings.iban) fLines.push(`IBAN: ${settings.iban}`);
+            document.getElementById('pdf-furnizor-name').textContent = settings.name || 'ZSIGA ATTILA P.F.A';
+            document.getElementById('pdf-furnizor-details').textContent = fLines.join('\n');
+
+            const cLines = [];
+            if (doc.client.cui) cLines.push(`CUI/CNP: ${doc.client.cui}`);
+            if (doc.client.regcom) cLines.push(`Reg. Com.: ${doc.client.regcom}`);
+            if (doc.client.address) cLines.push(doc.client.address);
+            if (doc.client.phone) cLines.push(`Tel: ${doc.client.phone}`);
+            if (doc.client.email) cLines.push(doc.client.email);
+            document.getElementById('pdf-client-name').textContent = doc.client.name;
+            document.getElementById('pdf-client-details').textContent = cLines.join('\n');
+
+            const tbody = document.getElementById('pdf-table-body');
+            tbody.innerHTML = '';
+            doc.items.forEach(it => {
+                if (!it.name && !it.price) return;
+                const val = (Number(it.qty) || 0) * (Number(it.price) || 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2 text-slate-800">${it.name || 'Produs'}</td>
+                    <td class="py-1.5 px-1 text-center text-slate-700">${it.qty}</td>
+                    <td class="py-1.5 px-2 text-right text-slate-700">${Number(it.price).toFixed(2)}</td>
+                    <td class="py-1.5 px-2 text-right font-semibold text-slate-900">${val.toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            if (doc.labor > 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2 text-slate-800 font-medium">Manoperă</td>
+                    <td class="py-1.5 px-1 text-center text-slate-700">1</td>
+                    <td class="py-1.5 px-2 text-right text-slate-700">${Number(doc.labor).toFixed(2)}</td>
+                    <td class="py-1.5 px-2 text-right font-semibold text-slate-900">${Number(doc.labor).toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('pdf-sum-mat').textContent = formatLei(doc.matSum);
+            document.getElementById('pdf-sum-labor').textContent = formatLei(doc.labor);
+            document.getElementById('pdf-tva-label').textContent = doc.hasTva ? 'TVA (19%):' : 'TVA (0%):';
+            document.getElementById('pdf-sum-tva').textContent = formatLei(doc.tvaAmount);
+            document.getElementById('pdf-sum-total').textContent = formatLei(doc.total);
+        }
+
+        function saveDocToHistory(doc) {
+            if (doc.saved) return;
+            doc.saved = true;
+            historyDocs.unshift(doc);
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyDocs));
+            settings.nextNum = (Number(settings.nextNum) || 1) + 1;
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            document.getElementById('doc-number-badge').textContent = generateDocNumber(currentDocType);
+        }
+
+        function downloadPDF() {
+            if (!activePreviewDoc) return;
+            const element = document.getElementById('pdf-template-content');
+            const prefix = activePreviewDoc.type === 'invoice' ? 'Factura' : 'Oferta';
+            const filename = `${prefix}_${activePreviewDoc.number.replace(/[^a-zA-Z0-9-]/g, '_')}.pdf`;
+            html2pdf().set({
+                margin: 8,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(element).save().then(() => {
+                saveDocToHistory(activePreviewDoc);
+                showToast('PDF letöltve és mentve az Előzményekbe!');
+            }).catch(() => showToast('Hiba a PDF generálásakor.', 'error'));
+        }
+
+        function openEmailModalFromCreate() {
+            activePreviewDoc = buildCurrentDocObject();
+            openEmailModal();
+        }
+        function openEmailModal() {
+            document.getElementById('email-recipient').value = (activePreviewDoc && activePreviewDoc.client.email) || '';
+            document.getElementById('email-modal').classList.remove('hidden');
+        }
+        function closeEmailModal() {
+            document.getElementById('email-modal').classList.add('hidden');
+        }
+        function sendEmail() {
+            const to = document.getElementById('email-recipient').value.trim();
+            if (!to) {
+                showToast('Add meg az e-mail címet!', 'error');
+                return;
+            }
+            const doc = activePreviewDoc || buildCurrentDocObject();
+            saveDocToHistory(doc);
+            const label = doc.type === 'invoice' ? 'Factura' : 'Oferta de preț';
+            const subject = encodeURIComponent(`${label} ${doc.number} - ${settings.name || 'ZSIGA ATTILA P.F.A'}`);
+            const body = encodeURIComponent(
+                `Bună ziua,\n\nVă transmitem atașat ${label.toLowerCase()} nr. ${doc.number} din data de ${doc.date}, în valoare de ${formatLei(doc.total)}.\n\nVă mulțumim pentru încredere!\n\nCu stimă,\n${settings.name || 'ZSIGA ATTILA P.F.A'}\n${settings.phone || ''}`
+            );
+            closeEmailModal();
+            window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
+            showToast('Levelező megnyitva! Csatold a PDF-et.');
+        }
+
+        function renderHistory() {
+            const query = (document.getElementById('history-search').value || '').toLowerCase();
+            const filter = document.getElementById('history-filter').value;
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            const filtered = historyDocs.filter(d => {
+                if (filter !== 'all' && d.type !== filter) return false;
+                if (!query) return true;
+                return (d.client.name || '').toLowerCase().includes(query) || (d.number || '').toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="card-dark rounded-3xl p-6 text-center text-sm text-slate-400">Nincs mentett dokumentum.</div>';
+                return;
+            }
+
+            filtered.forEach(doc => {
+                const isInv = doc.type === 'invoice';
+                const card = document.createElement('div');
+                card.className = 'card-dark rounded-2xl p-4 space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isInv ? 'bg-[#1d8cf8]/20 text-[#38bdf8]' : 'bg-emerald-500/20 text-emerald-300'}">
+                                    ${isInv ? 'FACTURĂ' : 'OFERTĂ'}
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">${doc.number}</span>
+                            </div>
+                            <div class="text-sm font-bold text-white mt-1">${doc.client.name}</div>
+                            <div class="text-[11px] text-slate-400">${doc.date}</div>
+                        </div>
+                        <div class="text-base font-extrabold text-white">${formatLei(doc.total)}</div>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-700/50">
+                        <button onclick="openHistoryDoc('${doc.id}')" class="flex-1 bg-[#1d8cf8]/15 text-[#38bdf8] text-xs font-bold py-2.5 rounded-xl">
+                            <i class="fa-solid fa-file-pdf mr-1"></i> Megnyitás / PDF
+                        </button>
+                        <button onclick="deleteHistoryDoc('${doc.id}')" class="bg-red-500/15 text-red-400 text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function openHistoryDoc(id) {
+            const doc = historyDocs.find(d => d.id === id);
+            if (doc) openPreview(doc);
+        }
+
+        function deleteHistoryDoc(id) {
+            historyDocs = historyDocs.filter(d => d.id !== id);
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyDocs));
+            renderHistory();
+            showToast('Dokumentum törölve.');
+        }
+
+        function renderAnalytics() {
+            const invoices = historyDocs.filter(d => d.type === 'invoice');
+            const offers = historyDocs.filter(d => d.type === 'offer');
+            const totalRev = invoices.reduce((s, d) => s + (Number(d.total) || 0), 0);
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            const monthRev = invoices
+                .filter(d => (d.isoMonth || '') === currentMonth)
+                .reduce((s, d) => s + (Number(d.total) || 0), 0);
+
+            document.getElementById('stat-total-rev').textContent = formatLei(totalRev);
+            document.getElementById('stat-month-rev').textContent = formatLei(monthRev);
+            document.getElementById('stat-inv-count').textContent = `${invoices.length} db`;
+            document.getElementById('stat-offer-count').textContent = `${offers.length} db`;
+
+            const monthlyMap = {};
+            invoices.forEach(d => {
+                const m = d.isoMonth || currentMonth;
+                monthlyMap[m] = (monthlyMap[m] || 0) + (Number(d.total) || 0);
+            });
+            const labels = Object.keys(monthlyMap).sort();
+            const values = labels.map(k => monthlyMap[k]);
+
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChartInstance) revenueChartInstance.destroy();
+            revenueChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : [currentMonth],
+                    datasets: [{
+                        label: 'Bevétel (LEI)',
+                        data: values.length ? values : [0],
+                        backgroundColor: 'rgba(29, 140, 248, 0.8)',
+                        borderColor: '#38bdf8',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                    }
+                }
+            });
+        }
+
+        function loadSettingsToForm() {
+            document.getElementById('set-name').value = settings.name || '';
+            document.getElementById('set-cui').value = settings.cui || '';
+            document.getElementById('set-regcom').value = settings.regcom || '';
+            document.getElementById('set-address').value = settings.address || '';
+            document.getElementById('set-phone').value = settings.phone || '';
+            document.getElementById('set-email').value = settings.email || '';
+            document.getElementById('set-bank').value = settings.bank || '';
+            document.getElementById('set-iban').value = settings.iban || '';
+            document.getElementById('set-series').value = settings.series || 'ZSA';
+            document.getElementById('set-next-num').value = settings.nextNum || 1;
+            document.getElementById('set-default-tva').checked = !!settings.defaultTva;
+        }
+
+        function saveSettings() {
+            settings = {
+                name: document.getElementById('set-name').value.trim() || 'ZSIGA ATTILA P.F.A',
+                cui: document.getElementById('set-cui').value.trim(),
+                regcom: document.getElementById('set-regcom').value.trim(),
+                address: document.getElementById('set-address').value.trim(),
+                phone: document.getElementById('set-phone').value.trim(),
+                email: document.getElementById('set-email').value.trim(),
+                bank: document.getElementById('set-bank').value.trim(),
+                iban: document.getElementById('set-iban').value.trim(),
+                series: document.getElementById('set-series').value.trim().toUpperCase() || 'ZSA',
+                nextNum: Number(document.getElementById('set-next-num').value) || 1,
+                defaultTva: document.getElementById('set-default-tva').checked
+            };
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            document.getElementById('tva-toggle').checked = settings.defaultTva;
+            showToast('Beállítások elmentve!');
+        }
+    </script>
+</body>
+</html>
